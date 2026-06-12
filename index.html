@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<title>MIRAGE Wallet</title>
+<meta name="theme-color" content="#07080F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MIRAGE">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233DD4C8'/%3E%3Cstop offset='1' stop-color='%237C6BFF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='%2307080F'/%3E%3Ccircle cx='90' cy='90' r='46' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#07080F;
+    --panel:#101220;
+    --panel-2:#171A2B;
+    --line:#23263A;
+    --text:#F4F6FF;
+    --muted:#8A8FA8;
+    --muted-2:#5B607A;
+    --accent:#3DD4C8;
+    --accent-2:#7C6BFF;
+    --gold:#F5C24B;
+    --green:#34D399;
+    --red:#F87171;
+    --radius:22px;
+    --frame-w:390px;
+    --frame-h:820px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 20% -10%, rgba(124,107,255,.18), transparent 60%),
+      radial-gradient(1000px 600px at 90% 10%, rgba(61,212,200,.12), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    padding:40px 16px;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* phone frame */
+  .phone{
+    width:var(--frame-w);height:var(--frame-h);
+    background:linear-gradient(180deg,#0C0E1A,#070811);
+    border-radius:46px;
+    border:1px solid #2A2E45;
+    box-shadow:0 40px 120px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.05);
+    position:relative;overflow:hidden;
+    display:flex;flex-direction:column;
+  }
+  .notch{
+    position:absolute;top:14px;left:50%;transform:translateX(-50%);
+    width:128px;height:30px;background:#04050B;border-radius:18px;z-index:40;
+  }
+  .statusbar{
+    height:50px;flex:0 0 50px;display:flex;align-items:center;justify-content:space-between;
+    padding:18px 26px 0;font-size:13px;font-weight:600;letter-spacing:.3px;color:var(--text);z-index:30;
+  }
+  .statusbar .icons{display:flex;gap:7px;align-items:center;opacity:.9}
+  .statusbar .icons span{font-size:12px}
+
+  .screen{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;}
+  .screen::-webkit-scrollbar{width:0}
+  .view{display:none;padding:6px 20px 110px;animation:fade .35s ease}
+  .view.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* header / account */
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:8px 2px 18px}
+  .acct{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);
+    padding:7px 12px 7px 8px;border-radius:30px;cursor:pointer}
+  .avatar{width:30px;height:30px;border-radius:50%;
+    background:conic-gradient(from 140deg,var(--accent),var(--accent-2),var(--gold),var(--accent));
+    display:grid;place-items:center;font-size:13px;font-weight:700;color:#08101A}
+  .acct .name{font-size:13.5px;font-weight:600}
+  .acct .chev{color:var(--muted);font-size:11px}
+  .iconbtn{width:38px;height:38px;border-radius:50%;background:var(--panel);border:1px solid var(--line);
+    display:grid;place-items:center;color:var(--text);cursor:pointer;font-size:16px}
+  .iconbtn:hover{background:var(--panel-2)}
+
+  /* balance hero */
+  .hero{text-align:center;padding:14px 0 26px}
+  .hero .label{font-size:12.5px;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;font-weight:600}
+  .hero .total{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-1.5px;
+    font-size:52px;line-height:1.05;margin:6px 0 8px;
+    background:linear-gradient(180deg,#fff,#cfd3ec);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .delta{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;
+    padding:5px 12px;border-radius:30px}
+  .delta.up{color:var(--green);background:rgba(52,211,153,.12)}
+  .delta.down{color:var(--red);background:rgba(248,113,113,.12)}
+
+  /* action row */
+  .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:26px}
+  .action{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+  .action .circ{width:54px;height:54px;border-radius:18px;background:var(--panel);border:1px solid var(--line);
+    display:grid;place-items:center;font-size:20px;transition:.2s}
+  .action:hover .circ{background:var(--panel-2);border-color:var(--accent-2);transform:translateY(-2px)}
+  .action .t{font-size:12px;color:var(--muted);font-weight:500}
+
+  /* token list */
+  .section-h{display:flex;align-items:center;justify-content:space-between;margin:8px 2px 12px}
+  .section-h h3{font-size:15px;font-weight:600}
+  .section-h .link{font-size:13px;color:var(--accent);cursor:pointer;font-weight:500}
+  .token{display:flex;align-items:center;gap:13px;padding:13px 12px;border-radius:18px;cursor:pointer;transition:.15s}
+  .token:hover{background:var(--panel)}
+  .tlogo{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;color:#08101A;flex:0 0 42px}
+  .tmid{flex:1;min-width:0}
+  .tmid .tn{font-size:15px;font-weight:600}
+  .tmid .tp{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-top:2px}
+  .tp .chg{font-weight:600}
+  .chg.up{color:var(--green)} .chg.down{color:var(--red)}
+  .tright{text-align:right}
+  .tright .tv{font-size:15px;font-weight:600}
+  .tright .ta{font-size:12.5px;color:var(--muted);margin-top:2px}
+
+  /* generic page title */
+  .ptitle{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;letter-spacing:-.5px;padding:10px 2px 18px}
+
+  /* settings */
+  .set-group{background:var(--panel);border:1px solid var(--line);border-radius:18px;margin-bottom:18px;overflow:hidden}
+  .set-group .gh{font-size:11.5px;color:var(--muted-2);text-transform:uppercase;letter-spacing:.7px;font-weight:600;padding:14px 16px 8px}
+  .set-row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid var(--line)}
+  .set-row:first-of-type{border-top:none}
+  .set-row .rl{flex:1;font-size:14.5px;font-weight:500}
+  .set-row .rl small{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:2px}
+  .field{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;color:var(--text);
+    font-family:'Inter',sans-serif;font-size:14px;font-weight:600;padding:9px 12px;width:120px;text-align:right}
+  .field:focus{outline:none;border-color:var(--accent-2)}
+  .seg{display:flex;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .seg button{background:transparent;border:none;color:var(--muted);font-family:'Inter';font-weight:600;
+    font-size:13px;padding:8px 14px;cursor:pointer}
+  .seg button.on{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#06101A}
+
+  .editcard{display:flex;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid var(--line)}
+  .editcard:first-of-type{border-top:none}
+  .editcard .tlogo{width:36px;height:36px;flex-basis:36px;font-size:13px}
+  .editcard .en{flex:0 0 70px}
+  .editcard .en .s{font-size:14px;font-weight:600}
+  .editcard .en .q{font-size:11px;color:var(--muted)}
+  .editcard .ein{flex:1;display:flex;flex-direction:column;gap:6px}
+  .ein label{font-size:10px;color:var(--muted-2);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+  .ein input{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;color:var(--text);
+    font-family:'Inter';font-size:13px;font-weight:600;padding:8px 10px;width:100%}
+  .ein input:focus{outline:none;border-color:var(--accent)}
+  .ein-row{display:flex;gap:8px}
+  .ein-row > div{flex:1}
+
+  .bigbtn{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#06101A;
+    border:none;border-radius:16px;padding:15px;font-family:'Inter';font-weight:700;font-size:15px;cursor:pointer;
+    margin-top:4px}
+  .bigbtn:active{transform:scale(.99)}
+  .ghostbtn{width:100%;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:16px;
+    padding:14px;font-family:'Inter';font-weight:600;font-size:14px;cursor:pointer;margin-top:10px}
+
+  /* empty states for swap/activity */
+  .empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    height:60vh;color:var(--muted);gap:14px}
+  .empty .e-ic{width:70px;height:70px;border-radius:24px;background:var(--panel);border:1px solid var(--line);
+    display:grid;place-items:center;font-size:30px}
+  .empty p{font-size:14px;max-width:240px;line-height:1.5}
+
+  .act-item{display:flex;align-items:center;gap:13px;padding:14px 8px;border-bottom:1px solid var(--line)}
+  .act-ic{width:42px;height:42px;border-radius:14px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font-size:17px}
+  .act-mid{flex:1}.act-mid .a1{font-size:14.5px;font-weight:600}.act-mid .a2{font-size:12px;color:var(--muted);margin-top:2px}
+  .act-r{text-align:right;font-size:14px;font-weight:600}
+  .act-r.pos{color:var(--green)}
+
+  /* bottom nav */
+  .nav{position:absolute;bottom:0;left:0;right:0;height:84px;background:rgba(10,12,22,.85);
+    backdrop-filter:blur(18px);border-top:1px solid var(--line);
+    display:grid;grid-template-columns:repeat(4,1fr);align-items:center;padding-bottom:14px;z-index:30}
+  .nav button{background:none;border:none;color:var(--muted-2);display:flex;flex-direction:column;align-items:center;
+    gap:5px;font-family:'Inter';font-size:11px;font-weight:600;cursor:pointer;padding:6px}
+  .nav button.on{color:var(--text)}
+  .nav .ni{font-size:20px}
+
+  .saved{position:absolute;left:50%;bottom:104px;transform:translateX(-50%) translateY(20px);
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#06101A;font-weight:700;font-size:13.5px;
+    padding:11px 20px;border-radius:30px;opacity:0;pointer-events:none;transition:.35s;z-index:50;box-shadow:0 10px 30px rgba(124,107,255,.4)}
+  .saved.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media(max-width:480px){
+    body{padding:0}
+    .phone{width:100vw;height:100vh;height:100dvh;border-radius:0;border:none;box-shadow:none}
+    .notch{display:none}
+    .statusbar{display:none}
+    .screen{padding-top:env(safe-area-inset-top, 12px)}
+    .view{padding-top:calc(env(safe-area-inset-top, 12px) + 6px)}
+    .nav{height:calc(72px + env(safe-area-inset-bottom, 0px));padding-bottom:calc(14px + env(safe-area-inset-bottom, 0px))}
+  }
+  /* when launched as installed app */
+  @media(display-mode:standalone){
+    .notch{display:none}
+    .statusbar{display:none}
+    .screen{padding-top:env(safe-area-inset-top, 12px)}
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="notch"></div>
+  <div class="statusbar">
+    <span id="clock">9:41</span>
+    <div class="icons"><span>●●●●</span><span>5G</span><span>🔋</span></div>
+  </div>
+
+  <div class="screen">
+    <!-- HOME -->
+    <div class="view active" id="view-home">
+      <div class="topbar">
+        <div class="acct" onclick="go('settings')">
+          <div class="avatar" id="avInit">A1</div>
+          <div>
+            <div class="name" id="acctName">Konto 1</div>
+          </div>
+          <div class="chev">▼</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <div class="iconbtn" title="Skanuj">⌗</div>
+          <div class="iconbtn" onclick="go('settings')" title="Ustawienia">⚙</div>
+        </div>
+      </div>
+
+      <div class="hero">
+        <div class="label">Wartość portfela</div>
+        <div class="total" id="totalBal">$0.00</div>
+        <div class="delta up" id="heroDelta">▲ $0.00 (0%)</div>
+      </div>
+
+      <div class="actions">
+        <div class="action"><div class="circ">↑</div><div class="t">Wyślij</div></div>
+        <div class="action"><div class="circ">↓</div><div class="t">Odbierz</div></div>
+        <div class="action" onclick="go('swap')"><div class="circ">⇄</div><div class="t">Zamień</div></div>
+        <div class="action"><div class="circ">＄</div><div class="t">Kup</div></div>
+      </div>
+
+      <div class="section-h">
+        <h3>Tokeny</h3>
+        <span class="link" onclick="go('settings')">Edytuj</span>
+      </div>
+      <div id="tokenList"></div>
+    </div>
+
+    <!-- SWAP -->
+    <div class="view" id="view-swap">
+      <div class="ptitle">Zamień</div>
+      <div class="empty">
+        <div class="e-ic">⇄</div>
+        <p>Wymieniaj tokeny błyskawicznie po najlepszym kursie z wielu giełd.</p>
+      </div>
+    </div>
+
+    <!-- ACTIVITY -->
+    <div class="view" id="view-activity">
+      <div class="ptitle">Aktywność</div>
+      <div id="activityList"></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="view" id="view-settings">
+      <div class="ptitle">Ustawienia</div>
+
+      <div class="set-group">
+        <div class="gh">Profil</div>
+        <div class="set-row">
+          <div class="rl">Nazwa konta</div>
+          <input class="field" id="inName" value="Konto 1">
+        </div>
+        <div class="set-row">
+          <div class="rl">Waluta wyświetlania<small>Przelicznik wartości tokenów</small></div>
+          <div class="seg" id="curSeg">
+            <button data-c="USD" class="on">USD</button>
+            <button data-c="PLN">PLN</button>
+            <button data-c="EUR">EUR</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="set-group">
+        <div class="gh">Salda i ceny tokenów</div>
+        <div id="editList"></div>
+      </div>
+
+      <button class="bigbtn" onclick="applySettings()">Zapisz zmiany</button>
+      <button class="ghostbtn" onclick="resetAll()">Przywróć wartości domyślne</button>
+    </div>
+  </div>
+
+  <div class="saved" id="toast">Zapisano ✓</div>
+
+  <div class="nav">
+    <button class="on" data-v="home" onclick="go('home')"><span class="ni">◈</span>Główna</button>
+    <button data-v="swap" onclick="go('swap')"><span class="ni">⇄</span>Zamień</button>
+    <button data-v="activity" onclick="go('activity')"><span class="ni">≣</span>Aktywność</button>
+    <button data-v="settings" onclick="go('settings')"><span class="ni">⚙</span>Ustawienia</button>
+  </div>
+</div>
+
+<script>
+const CUR = { USD:{s:'$',r:1}, PLN:{s:'',r:4.05,suf:' zł'}, EUR:{s:'€',r:0.92} };
+
+const DEFAULTS = [
+  { sym:'SOL',  name:'Solana',   color:'#9945FF', alt:'#14F195', qty:42.5,   price:178.40, chg:+3.21 },
+  { sym:'ETH',  name:'Ethereum', color:'#627EEA', alt:'#8FA0F2', qty:6.8,    price:3450.00, chg:+1.04 },
+  { sym:'BTC',  name:'Bitcoin',  color:'#F7931A', alt:'#FFB454', qty:0.45,   price:67200.00, chg:-0.62 },
+  { sym:'USDC', name:'USD Coin', color:'#2775CA', alt:'#5B9BE0', qty:5200,   price:1.00,    chg:+0.01 },
+  { sym:'JUP',  name:'Jupiter',  color:'#27C5B5', alt:'#3DD4C8', qty:1850,   price:0.92,    chg:+5.77 },
+];
+
+let state = { name:'Konto 1', cur:'USD', tokens: clone(DEFAULTS) };
+function clone(x){return JSON.parse(JSON.stringify(x))}
+
+function fmt(v){
+  const c = CUR[state.cur]; const val = v * c.r;
+  const s = val.toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2});
+  return (c.s||'') + s + (c.suf||'');
+}
+function fmtNum(n){return Number(n).toLocaleString('pl-PL',{maximumFractionDigits:4})}
+
+function totalUSD(){return state.tokens.reduce((a,t)=>a + t.qty*t.price, 0)}
+
+function render(){
+  // hero
+  const tot = totalUSD();
+  document.getElementById('totalBal').textContent = fmt(tot);
+  // weighted daily change
+  const dayAbs = state.tokens.reduce((a,t)=>{const v=t.qty*t.price; return a + v*(t.chg/100)/(1+t.chg/100);},0);
+  const pct = tot? (dayAbs/(tot-dayAbs))*100 : 0;
+  const hd = document.getElementById('heroDelta');
+  const up = dayAbs>=0;
+  hd.className = 'delta '+(up?'up':'down');
+  hd.textContent = (up?'▲ ':'▼ ') + fmt(Math.abs(dayAbs)) + ' (' + (up?'+':'-') + Math.abs(pct).toFixed(2) + '%)';
+
+  // account
+  document.getElementById('acctName').textContent = state.name;
+  document.getElementById('avInit').textContent = state.name.slice(0,2).toUpperCase();
+
+  // token list (sorted by value desc)
+  const list = document.getElementById('tokenList'); list.innerHTML='';
+  [...state.tokens].sort((a,b)=>b.qty*b.price - a.qty*a.price).forEach(t=>{
+    const v = t.qty*t.price; const up=t.chg>=0;
+    const el = document.createElement('div'); el.className='token';
+    el.innerHTML = `
+      <div class="tlogo" style="background:linear-gradient(135deg,${t.color},${t.alt})">${t.sym.slice(0,3)}</div>
+      <div class="tmid">
+        <div class="tn">${t.name}</div>
+        <div class="tp">${fmt(t.price)} <span class="chg ${up?'up':'down'}">${up?'+':''}${t.chg.toFixed(2)}%</span></div>
+      </div>
+      <div class="tright">
+        <div class="tv">${fmt(v)}</div>
+        <div class="ta">${fmtNum(t.qty)} ${t.sym}</div>
+      </div>`;
+    list.appendChild(el);
+  });
+
+  // activity (generated from holdings)
+  const act = document.getElementById('activityList'); act.innerHTML='';
+  const samples = [
+    {ic:'↓',a1:'Otrzymano '+state.tokens[0].sym, a2:'Od 7xKz…9fQ', r:'+'+fmtNum(state.tokens[0].qty*0.12)+' '+state.tokens[0].sym,pos:true},
+    {ic:'⇄',a1:'Zamiana USDC → SOL', a2:'Dziś, 12:04', r:''},
+    {ic:'↑',a1:'Wysłano ETH', a2:'Wczoraj, 19:32', r:'-0.5 ETH'},
+    {ic:'＄',a1:'Zakup BTC', a2:'12 cze, 08:15', r:''},
+  ];
+  samples.forEach(s=>{
+    const el=document.createElement('div'); el.className='act-item';
+    el.innerHTML=`<div class="act-ic">${s.ic}</div><div class="act-mid"><div class="a1">${s.a1}</div><div class="a2">${s.a2}</div></div><div class="act-r ${s.pos?'pos':''}">${s.r}</div>`;
+    act.appendChild(el);
+  });
+
+  buildEditor();
+}
+
+function buildEditor(){
+  const wrap = document.getElementById('editList'); wrap.innerHTML='';
+  state.tokens.forEach((t,i)=>{
+    const el=document.createElement('div'); el.className='editcard';
+    el.innerHTML=`
+      <div class="tlogo" style="background:linear-gradient(135deg,${t.color},${t.alt})">${t.sym.slice(0,3)}</div>
+      <div class="en"><div class="s">${t.sym}</div><div class="q">${t.name}</div></div>
+      <div class="ein">
+        <div class="ein-row">
+          <div><label>Ilość</label><input type="number" step="any" value="${t.qty}" oninput="state.tokens[${i}].qty=parseFloat(this.value)||0"></div>
+          <div><label>Cena (USD)</label><input type="number" step="any" value="${t.price}" oninput="state.tokens[${i}].price=parseFloat(this.value)||0"></div>
+        </div>
+        <div><label>Zmiana 24h (%)</label><input type="number" step="any" value="${t.chg}" oninput="state.tokens[${i}].chg=parseFloat(this.value)||0"></div>
+      </div>`;
+    wrap.appendChild(el);
+  });
+}
+
+function applySettings(){
+  state.name = document.getElementById('inName').value || 'Konto 1';
+  render();
+  const t=document.getElementById('toast'); t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),1600);
+}
+
+function resetAll(){
+  state = { name:'Konto 1', cur:'USD', tokens:clone(DEFAULTS) };
+  document.getElementById('inName').value='Konto 1';
+  document.querySelectorAll('#curSeg button').forEach(b=>b.classList.toggle('on',b.dataset.c==='USD'));
+  render();
+}
+
+function go(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  document.querySelector('.screen').scrollTop=0;
+}
+
+document.getElementById('curSeg').addEventListener('click',e=>{
+  if(e.target.tagName!=='BUTTON')return;
+  document.querySelectorAll('#curSeg button').forEach(b=>b.classList.remove('on'));
+  e.target.classList.add('on'); state.cur=e.target.dataset.c; render();
+});
+
+// live clock
+function tick(){const d=new Date();document.getElementById('clock').textContent=
+  d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0');}
+tick(); setInterval(tick,10000);
+
+render();
+</script>
+</body>
+</html>
